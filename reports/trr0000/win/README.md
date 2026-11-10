@@ -60,7 +60,7 @@ to reach this execution fork.
 
 ### Run Dialog Variants
 
-Run Dialog variants are attacks in which the user is prompted to paste malicious 
+Run Dialog variants are attacks in which the user is prompted to paste malicious
 payloads into the Run Dialog window, usually through the use of Win+R hotkeys. 
 This method originally used powershell as its mode of execution though examples 
 of other methods exist as well, such as mshta.exe or rundll32.exe. Variation 
@@ -77,7 +77,7 @@ the perception of browser instability as the initiating trigger, making the
 remedial action—the malicious input—seem necessary for system stabilization 
 [^6].
 
-### Terminal Attacks
+### TerminalFix Attacks
 
 While classic ClickFix campaigns direct victims to the Windows Run dialog, 
 TerminalFix campaigns apply the same phishing technique but direct users to 
@@ -99,7 +99,7 @@ with DLL sideloading and steganographic extraction to achieve initial access.
 
 #### FileFix
 
-FileFix represents a notable deviation from the original TerminalFix method. The 
+FileFix represents a notable deviation from the original TerminalFix method. The
 core innovation here involves changing the point of user interaction from a 
 dedicated command prompt dialogue to the File Explorer address bar [^8]. Victims 
 are manipulated into pasting malicious file paths or commands directly into the 
