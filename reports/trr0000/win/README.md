@@ -170,28 +170,32 @@ can be dependent on environmental configurations [^11]
 
 All ClickFix variants whose execution is performed by leveraging the Run dialog 
 fall under this category regardless of the executable being called. Monitoring 
-changes to the RunMRU registry keys at 
+changes to the RunMRU registry values at 
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU` (Windows 
-Security Log [EventID 4657]) can be used to identify this activity in almost all 
-circumstances with one notable exception: if the exact string has already been 
-entered into the Run dialog and has not been cleared from the registry, a new 
-key will not be created. Due to the very specific nature of the executing 
-strings used to achieve initial access in ClickFix campaigns, this is an 
-extremely unlikely situation.
+Security Log [EventID 4657] and Sysmon [EventID 13]) can be used to identify this 
+activity in almost all circumstances with one notable exception: if the exact 
+string has already been entered into the Run dialog and has not been cleared 
+from the registry, a new key will not be created. Due to the very specific 
+nature of the executing strings used to achieve initial access in ClickFix
+campaigns, this is an extremely unlikely situation. Changes made to the registry
+this way are always done by the `explorer.exe` process.
 
 ### Procedure B: ClickFix: Terminal
 
 ![Proceedure B DDM](ddms/trr0000_win_b.png)
 
-A ClickFix variant whose clipboard content is pasted directly into its executing 
-program falls under this category. At a fundamental level, this activity is 
-harder to detect as running benign system binaries and accessing clipboard 
-contents are both expected and frequent end user behavior. There are also as 
-many ways for this variant to transition from phishing lure to executing 
-application as there are ways to execute the program itself. This high level of 
-customization makes detecting on application execution unreliable. Sysmon 
-EventID 12 and Microsoft Defender XDR `GetClipboardData` Actions can be used to 
+A ClickFix variant whose clipboard content is pasted directly into its executing
+program falls under this category. At a fundamental level, this activity is
+harder to detect as running benign system binaries and accessing clipboard
+contents are both expected and frequent end user behavior. There are also as
+many ways for this variant to transition from phishing lure to executing
+application as there are ways to execute the program itself. This high level of
+customization makes detecting on application execution unreliable. Sysmon
+EventID 12 and Microsoft Defender XDR `GetClipboardData` Actions can be used to
 monitor for malicious content being written to and read from the clipboard.
+While the final `Create New Process` process event of this DDM is technically
+optional, it is highly likely that an attacker would not take this step and
+operate out of the same process that executed the clipboard contents.
 
 ## References
 
@@ -226,6 +230,7 @@ monitor for malicious content being written to and read from the clipboard.
 [Sysmon 12]: https://www.bleepingcomputer.com/news/microsoft/microsoft-sysmon-now-logs-data-copied-to-the-windows-clipboard/
 [EventID 24]: https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90024
 [EventID 4657]: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4657
+[EventID 13]: https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
 [ActionTypes]: https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceevents-table
 
 [^1]: https://hunt.io/blog/macos-clickfix-applescript-terminal-phishing
