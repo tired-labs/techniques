@@ -43,48 +43,44 @@ multifactor authentication.
 
 Example v2.0 authorization and token endpoints are
 `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize` and
-`https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`.[^1] Interactive
-user flows obtain authorization at `/authorize` and redeem at `/token`. The
-device code flow posts to `/oauth2/v2.0/devicecode` and then polls `/token`.[^2]
-Client credentials and federated-credential exchange also post to
-`/oauth2/v2.0/token`.[^3] The documented managed identity token requests go to
-the IMDS address or the URL in `IDENTITY_ENDPOINT`, as described in [The
-Instance Metadata Service]. AKS workload identity exchanges a projected
-Kubernetes service account token at the Entra token endpoint rather than through
-IMDS.[^4]
+`https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`.[^1] The
+documented managed identity token requests go to the IMDS address or the URL in
+`IDENTITY_ENDPOINT`, as described in [The Instance Metadata Service]. AKS
+workload identity exchanges a projected Kubernetes service account token at the
+Entra token endpoint rather than through IMDS.[^2]
 
 ### Device Authorization Grant Internals
 
 In the device authorization grant the device requesting the authorization is not
-the same as the device from which the user grants access.[^5] Entra ID has no
+the same as the device from which the user grants access.[^3] Entra ID has no
 reliable way to verify that the person who enters the code is signing in from
-the device that generated it.[^6] The client posts `client_id` and `scope` to
+the device that generated it.[^4] The client posts `client_id` and `scope` to
 `/oauth2/v2.0/devicecode` and receives a `device_code`, a `user_code` for the
 user to enter at the verification URI, and the code's lifetime and polling
-interval.[^2] An example verification URI is
-`https://microsoft.com/devicelogin`.[^7] While the user authenticates there, the
+interval.[^5] An example verification URI is
+`https://microsoft.com/devicelogin`.[^6] While the user authenticates there, the
 client polls `/oauth2/v2.0/token` with
 `grant_type=urn:ietf:params:oauth:grant-type:device_code` and the `device_code`;
 once the user signs in, it obtains access tokens and, if `offline_access` was in
-the original `scope`, a refresh token.[^2] The flow is available only for public
-client applications,[^7] and since June 2021 it includes a prompt that validates
-the user is signing into the app they expect.[^8]
+the original `scope`, a refresh token.[^5] The flow is available only for public
+client applications,[^6] and since June 2021 it includes a prompt that validates
+the user is signing into the app they expect.[^7]
 
 ### Authorization Code Flow Internals
 
-The authorization code flow is a two-leg exchange.[^9] An `/authorize` request
+The authorization code flow is a two-leg exchange.[^8] An `/authorize` request
 carrying `client_id`, `scope`, and a registered `redirect_uri` returns a code to
 that URI once the user authenticates and consents; a `/token` request with
 `grant_type=authorization_code`, the code, and the same `redirect_uri` redeems
 it. Confidential web apps authenticate the redemption with a `client_secret` or
 a `client_assertion` JWT signed with a registered certificate. The response
 carries an access token and, only if `offline_access` was requested, a refresh
-token. A code may be used to redeem an access token only once.[^7]
+token. A code may be used to redeem an access token only once.[^6]
 
 ### Client Credentials and Federated Credential Exchange
 
 Service principal token issuance is a POST to `/oauth2/v2.0/token` with
-`grant_type=client_credentials`.[^3] The client authenticates with a shared
+`grant_type=client_credentials`.[^9] The client authenticates with a shared
 secret or with a `client_assertion` JWT. It creates and signs the assertion
 itself with the certificate registered for it, or it gets the assertion from
 another identity provider, such as Kubernetes; the specifics of that JWT are
@@ -93,12 +89,11 @@ cases set `client_assertion_type` to
 `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`. The `/.default` scope
 value tells the platform to issue a token for the direct application permissions
 configured for the resource, and refresh tokens are never granted with this
-flow. Permissions are granted directly to the application by an administrator,
-and no user is involved. AKS workload identity presents the kubelet-projected
-service account JWT as the `client_assertion`.[^4] The federated identity
-credential's `issuer`, `subject`, and `audience` values must case-sensitively
-match the corresponding claims in the token;[^10] when the checks pass, the
-platform issues an access token to the external workload.
+flow. AKS workload identity presents the kubelet-projected service account JWT
+as the `client_assertion`.[^2] The federated identity credential's `issuer`,
+`subject`, and `audience` values must case-sensitively match the corresponding
+claims in the token;[^10] when the checks pass, the platform issues an access
+token to the external workload.
 
 ### The Instance Metadata Service
 
@@ -139,9 +134,9 @@ random default lifetime between 60 and 90 minutes, or up to 28 hours when both
 the client and the resource support Continuous Access Evaluation;[^23][^24] a
 managed identity token is valid for 24 hours.[^25] A refresh token's Max
 Inactive Time is 90 days and its Max Age is until-revoked;[^23] one sent to a
-redirect URI registered as `spa` expires after 24 hours.[^9] The user has 15
+redirect URI registered as `spa` expires after 24 hours.[^8] The user has 15
 minutes from the device authorization request to sign in, the default
-`expires_in` of a device code.[^2]
+`expires_in` of a device code.[^5]
 
 ### Conditional Access and Device Code Flow
 
@@ -258,9 +253,9 @@ a legitimate Microsoft sign-in page.[^64] The victim's authentication at the
 verification page authenticates the adversary's session,[^65] and the
 adversary's client, polling `/oauth2/v2.0/token` with the device-code grant
 type, receives the resulting access and refresh tokens[^64] through a back
-channel.[^7]
+channel.[^6]
 
-In device code flow the user signs in interactively.[^7] The victim's
+In device code flow the user signs in interactively.[^6] The victim's
 device-code authentication is an `Entra SigninLogs (Interactive sign-in)` row
 with `AuthenticationProtocol` = `deviceCode`. That placement follows from the
 sign-in being interactive, from the interactive sign-in definition and the
@@ -311,18 +306,22 @@ Whether the consent audit rows are written again in that case is not documented.
 On the application branch a tenant administrator signs in at the admin consent
 endpoint. The documented success redirect in [OAuth Consent Framework] lists no
 `code` parameter, and the application proceeds directly to a `/token` request
-with the client-credentials grant and its own credential.[^3]
+with the client-credentials grant and its own credential.[^9]
 
-The victim's interactive sign-in is an `Entra SigninLogs (Interactive sign-in)`
-row whose `AppId` column identifies the application.[^46] On either branch, the
-first consent to the application in the tenant produces an `Entra AuditLogs (Add
-service principal)` row; that follows from user consent and admin consent each
-creating the service principal in the victim tenant.[^31][^67] On the delegated
-branch the consent also produces `Entra AuditLogs (Consent to application)` and
-`Entra AuditLogs (Add delegated permission grant)` rows, the user-consent and
-delegated-access activities in [Telemetry Surfaces]. On the application branch
-the admin consent carries the label `Entra AuditLogs (Add app role assignment to
-service principal)`, the app-only access activity in [Telemetry Surfaces]. That
+In interactive token acquisition the authorization server may prompt the user
+for input, for example to sign in or to grant consent.[^6] Where the victim is
+prompted to sign in or to consent, the sign-in is an `Entra SigninLogs
+(Interactive sign-in)` row whose `AppId` column identifies the application.[^46]
+That placement follows from the prompt and from the interactive sign-in
+definition in [Telemetry Surfaces]. On either branch, the first consent to the
+application in the tenant produces an `Entra AuditLogs (Add service principal)`
+row; that follows from user consent and admin consent each creating the service
+principal in the victim tenant.[^31][^67] On the delegated branch the consent
+also produces `Entra AuditLogs (Consent to application)` and `Entra AuditLogs
+(Add delegated permission grant)` rows, the user-consent and delegated-access
+activities in [Telemetry Surfaces]. On the application branch the admin consent
+carries the label `Entra AuditLogs (Add app role assignment to service
+principal)`, the app-only access activity in [Telemetry Surfaces]. That
 placement follows from application permissions being grantable through a consent
 experience, as stated in [OAuth Consent Framework]. The code redemption is an
 `Entra AADNonInteractiveUserSignInLogs (Authorization code redemption)` row, the
@@ -387,13 +386,13 @@ Microsoft Entra Workload ID. Only pods carrying the label
 `azure.workload.identity/use: "true"` are mutated by the admission webhook to
 inject the Azure environment variables and the projected service account token
 volume, and the service account can carry the
-`azure.workload.identity/client-id` annotation naming the Entra application.[^4]
+`azure.workload.identity/client-id` annotation naming the Entra application.[^2]
 The adversary reads the projected token from the file named by
 `AZURE_FEDERATED_TOKEN_FILE`,
 `/var/run/secrets/azure/tokens/azure-identity-token` in the documented example,
-a mount path that is an implementation detail of the webhook and can change.[^4]
+a mount path that is an implementation detail of the webhook and can change.[^2]
 The token is a signed JWT[^70] that Kubernetes refreshes in place before it
-expires.[^4] The read is observable as `Linux auditd (open/openat syscall)`
+expires.[^2] The read is observable as `Linux auditd (open/openat syscall)`
 under a rule keyed on that file. `/proc/<pid>/environ` holds the initial
 environment set at `execve`.[^71] That a read of it yields the token file path
 and not the token follows from that content and from
@@ -414,7 +413,7 @@ names the subject `system:serviceaccount:<namespace>:<name>` and lists the
 audiences that may appear in the token, with `api://AzureADTokenExchange` as the
 recommended value.[^76] Direct workload identity federation on AKS takes a token
 with that audience; when identity bindings are enabled, the default projected
-token carries `api://AKSIdentityBinding` instead.[^4] A token issued through a
+token carries `api://AKSIdentityBinding` instead.[^2] A token issued through a
 TokenRequest for the same service account carries that subject and the requested
 audience.[^75][^76] The service account token issuer asserts its configured
 identifier in the `iss` claim of the tokens it issues,[^77] and the documented
@@ -540,14 +539,14 @@ definition and the egress configuration.
 [Atomic Test 2 - Functions Code Injection via File Share]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md#atomic-test-2-azure---functions-code-upload---functions-code-injection-via-file-share-modification-to-retrieve-the-functions-identity-access-token
 
 [^1]: [Microsoft Identity Platform OAuth 2.0 and OpenID Connect Protocols](https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols)
-[^2]: [Microsoft Identity Platform OAuth 2.0 Device Authorization Grant](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
-[^3]: [Microsoft Identity Platform Client Credentials Flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow)
-[^4]: [Use Microsoft Entra Workload ID on AKS](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview)
-[^5]: [RFC 8628 OAuth 2.0 Device Authorization Grant](https://datatracker.ietf.org/doc/html/rfc8628)
-[^6]: [Dynamics 365 Warehouse Management App User-Based Authentication](https://learn.microsoft.com/dynamics365/supply-chain/warehousing/warehouse-app-authenticate-user-based)
-[^7]: [MSAL Authentication Flows](https://learn.microsoft.com/entra/identity-platform/msal-authentication-flows)
-[^8]: [Microsoft Identity Platform Breaking Changes Reference](https://learn.microsoft.com/entra/identity-platform/reference-breaking-changes)
-[^9]: [Microsoft Identity Platform OAuth 2.0 Authorization Code Flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow)
+[^2]: [Use Microsoft Entra Workload ID on AKS](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview)
+[^3]: [RFC 8628 OAuth 2.0 Device Authorization Grant](https://datatracker.ietf.org/doc/html/rfc8628)
+[^4]: [Dynamics 365 Warehouse Management App User-Based Authentication](https://learn.microsoft.com/dynamics365/supply-chain/warehousing/warehouse-app-authenticate-user-based)
+[^5]: [Microsoft Identity Platform OAuth 2.0 Device Authorization Grant](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
+[^6]: [MSAL Authentication Flows](https://learn.microsoft.com/entra/identity-platform/msal-authentication-flows)
+[^7]: [Microsoft Identity Platform Breaking Changes Reference](https://learn.microsoft.com/entra/identity-platform/reference-breaking-changes)
+[^8]: [Microsoft Identity Platform OAuth 2.0 Authorization Code Flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow)
+[^9]: [Microsoft Identity Platform Client Credentials Flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow)
 [^10]: [Microsoft Identity Platform Workload Identity Federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation)
 [^11]: [Azure Instance Metadata Service](https://learn.microsoft.com/en-us/azure/virtual-machines/instance-metadata-service)
 [^12]: [Use Managed Identities on an Azure VM to Acquire Access Tokens](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-to-use-vm-token)
