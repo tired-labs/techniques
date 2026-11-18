@@ -44,10 +44,10 @@ multifactor authentication.
 Example v2.0 authorization and token endpoints are
 `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize` and
 `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`.[^1] The
-documented managed identity token requests go to the IMDS address or the URL in
-`IDENTITY_ENDPOINT`, as described in [The Instance Metadata Service]. AKS
-workload identity exchanges a projected Kubernetes service account token at the
-Entra token endpoint rather than through IMDS.[^2]
+documented managed identity token requests go to the Instance Metadata Service
+(IMDS) address or the URL in `IDENTITY_ENDPOINT`, as described in [The Instance
+Metadata Service]. AKS workload identity exchanges a projected Kubernetes
+service account token at the Entra token endpoint rather than through IMDS.[^2]
 
 ### Device Authorization Grant Internals
 
@@ -97,9 +97,9 @@ token to the external workload.
 
 ### The Instance Metadata Service
 
-The Instance Metadata Service (IMDS) is a REST API at the non-routable address
-`169.254.169.254`, accessible only from within a running virtual machine
-instance,[^11] and its managed identity token endpoint is
+IMDS is a REST API at the non-routable address `169.254.169.254`, accessible
+only from within a running virtual machine instance,[^11] and its managed
+identity token endpoint is
 `http://169.254.169.254/metadata/identity/oauth2/token`.[^12] The security
 boundary of a managed identity is the resource where it is used: all code and
 scripts running on a virtual machine can request and retrieve tokens for any
@@ -177,15 +177,15 @@ Exchange Online scopes.[^37]
 
 Granting tenant-wide admin consent requires signing in as a user authorized to
 consent on behalf of the organization.[^38] Privileged Role Administrator
-qualifies for any permission on any API. Cloud Application Administrator, AI
-Administrator, and Application Administrator qualify for any permission except
-Microsoft Graph app roles.[^38][^39] A custom directory role that includes the
-permission to grant permissions to applications also qualifies.[^38] The admin
-consent endpoint `https://login.microsoftonline.com/{tenant}/v2.0/adminconsent`
-requires a tenant administrator to sign in to complete the request.[^40]
-Application permissions are requested through the `/.default` scope value, and
-the documented success redirect carries `admin_consent=True`, `tenant`, `scope`,
-and `state`.
+qualifies for any permission on any API.[^38] Cloud Application Administrator,
+AI Administrator, and Application Administrator qualify for any permission
+except Microsoft Graph app roles.[^38][^39] A custom directory role that
+includes the permission to grant permissions to applications also
+qualifies.[^38] The admin consent endpoint
+`https://login.microsoftonline.com/{tenant}/v2.0/adminconsent` requires a tenant
+administrator to sign in to complete the request.[^40] Application permissions
+are requested through the `/.default` scope value, and the documented success
+redirect carries `admin_consent=True`, `tenant`, `scope`, and `state`.
 
 ### Telemetry Surfaces
 
