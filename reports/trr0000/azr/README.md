@@ -232,6 +232,10 @@ Kubernetes API server audit logs, requires diagnostic settings, and carries the
 request's `Verb` and `ObjectRef`.[^64][^65][^66] In the Kubernetes authorization
 model an HTTP `POST` maps to the `create` verb.[^67]
 
+Where a procedure names a record for an operation without a footnote, this TRR
+derives that placement from the facts stated in [Technical Background] and in
+that procedure.
+
 ## Procedures
 
 | ID | Title | Tactic |
@@ -254,15 +258,10 @@ the resulting access and refresh tokens[^68] through a back channel.[^5]
 
 In device code flow the user signs in interactively.[^5] The victim's
 device-code authentication is an `Entra SigninLogs (Interactive sign-in)` row
-with `AuthenticationProtocol` = `deviceCode`. That placement follows from the
-sign-in being interactive, from the interactive sign-in definition and the
-`deviceCode` value in [Telemetry Surfaces], and from device code flow events in
-the sign-in logs being tied to the authentication protocol property.[^26] The
-redemption is an `Entra AADNonInteractiveUserSignInLogs (Device code
-redemption)` row; that placement follows from the non-interactive sign-in
-definition and its authorization code example in [Telemetry Surfaces]. Whether
-the device code request is recorded is not established, so the request node
-carries no label.
+with `AuthenticationProtocol` = `deviceCode`, and the redemption is an `Entra
+AADNonInteractiveUserSignInLogs (Device code redemption)` row. Whether the
+device code request is recorded is not established, so the request node carries
+no label.
 
 #### Detection Data Model
 
@@ -300,33 +299,29 @@ consent as its prerequisite. Whether the consent audit rows are written again in
 that case is not documented.
 
 On the application branch the victim is a tenant administrator, who signs in at
-the admin consent endpoint. The documented success redirect in [OAuth Consent
-Framework] lists no `code` parameter, and the application proceeds directly to a
-`/token` request with the client-credentials grant and its own credential.[^8]
+the admin consent endpoint. When the administrator completes consent, a service
+principal for the application is created in the administrator's tenant.[^71] The
+documented success redirect in [OAuth Consent Framework] lists no `code`
+parameter, and the application proceeds directly to a `/token` request with the
+client-credentials grant and its own credential.[^8]
 
 In interactive token acquisition the authorization server may prompt the user
 for input, for example to sign in or to grant consent.[^5] Where the victim is
 prompted to sign in or to consent, the sign-in is an `Entra SigninLogs
-(Interactive sign-in)` row whose `AppId` column identifies the application.[^46]
-That placement follows from the prompt and from the interactive sign-in
-definition in [Telemetry Surfaces]. On either branch, the first consent to the
-application in the tenant produces an `Entra AuditLogs (Add service principal)`
-row; that follows from user consent and admin consent each creating the service
-principal in the victim tenant.[^31][^71] On the delegated branch the consent
-also produces `Entra AuditLogs (Consent to application)` and `Entra AuditLogs
-(Add delegated permission grant)` rows, the user-consent and delegated-access
-activities in [Telemetry Surfaces]. On the application branch the admin consent
-carries the label `Entra AuditLogs (Add app role assignment to service
-principal)`, the app-only access activity in [Telemetry Surfaces]. That
-placement follows from application permissions being grantable through a consent
-experience, as stated in [OAuth Consent Framework]. The code redemption is an
-`Entra AADNonInteractiveUserSignInLogs (Authorization code redemption)` row, the
-non-interactive sign-in example in [Telemetry Surfaces]. The client-credentials
-issuance is an `Entra AADServicePrincipalSignInLogs (Client credentials flow
-sign-in)` row carrying `ClientCredentialType`, `ServicePrincipalId`, and
-`AppId`.[^49] That the row lands in the victim tenant's log follows from consent
-creating the service principal there and the token request naming that tenant in
-its path.
+(Interactive sign-in)` row. The row's `AppId` column identifies the
+application.[^46] On either branch, the first consent to the application in the
+tenant produces an `Entra AuditLogs (Add service principal)` row. On the
+delegated branch the consent also produces `Entra AuditLogs (Consent to
+application)` and `Entra AuditLogs (Add delegated permission grant)` rows.[^54]
+On the application branch the admin consent carries the label `Entra AuditLogs
+(Add app role assignment to service principal)`, the app-only access activity in
+[Telemetry Surfaces]. The code redemption is an `Entra
+AADNonInteractiveUserSignInLogs (Authorization code redemption)` row.[^43] The
+client-credentials issuance is an `Entra AADServicePrincipalSignInLogs (Client
+credentials flow sign-in)` row carrying `ClientCredentialType`,
+`ServicePrincipalId`, and `AppId`.[^49] That the row lands in the victim
+tenant's log follows from consent creating the service principal there and the
+token request naming that tenant in its path.
 
 #### Detection Data Model
 
@@ -356,17 +351,12 @@ For a request from code on an Azure VM, on an AKS node, or in an AKS pod that is
 not sandboxed, the connection to the token endpoint address is observable as a
 `Sysmon 3 (NetworkConnect)` record. Where the requesting process opens that
 connection with the `connect` system call, it is also observable as a `Linux
-auditd (connect syscall)` record. Those placements follow from the request being
-an HTTP request to that address, from the connection records in [Telemetry
-Surfaces], and, for a request from a pod that is not sandboxed, from the shared
-kernel stated there. Whether the request produces a host record on the other
-resource types is not established. The issuance is an `Entra
+auditd (connect syscall)` record. The issuance is an `Entra
 AADManagedIdentitySignInLogs (Token issuance)` row carrying
 `ServicePrincipalId`, `ResourceIdentity`, `ResourceDisplayName`, and
 `ManagedServiceIdentity`.[^50] That on an Azure VM a request served from the
 subsystem cache writes no row follows from the cache behavior in [The Instance
-Metadata Service] and the sign-in table in [Telemetry Surfaces]. The adversary's
-request to the IMDS endpoint itself has no documented Entra record.
+Metadata Service] and the sign-in table in [Telemetry Surfaces].
 
 #### Detection Data Model
 
@@ -395,8 +385,7 @@ a mount path that is an implementation detail of the webhook and can change.[^9]
 The token is a signed JWT[^74] that Kubernetes refreshes in place before it
 expires.[^9] Where the reading process, in a pod that is not sandboxed, opens
 the file with `open` or `openat`, the read is observable as `Linux auditd
-(open/openat syscall)` under a rule keyed on that file. That placement follows
-from the file-open records and the shared kernel in [Telemetry Surfaces].
+(open/openat syscall)` under a rule keyed on that file.
 
 On the TokenRequest branch the adversary mints the assertion. Users with
 `create` rights on `serviceaccounts/token` can create TokenRequests to issue
@@ -417,10 +406,9 @@ AKS setup creates the federated identity credential with the service account
 issuer and subject.[^80] That Entra ID accepts a minted token follows from the
 credential's match on issuer, subject, and audience, stated in [Client
 Credentials and Federated Credential Exchange]; the exchange is documented only
-for the projected token. That the TokenRequest call is an `AKSAudit (Kubernetes
-API server audit)` row carrying `Verb` `create` and `ObjectRef` resource
-`serviceaccounts`, subresource `token` follows from the `AKSAudit` definition,
-the POST-to-create mapping, and the audit event fields in [Telemetry Surfaces].
+for the projected token. The TokenRequest call is an `AKSAudit (Kubernetes API
+server audit)` row carrying `Verb` `create` and `ObjectRef` resource
+`serviceaccounts`, subresource `token`.
 
 Either assertion is presented at `/oauth2/v2.0/token` for the federated
 application. An exchange whose federated identity credential is on an
@@ -491,6 +479,7 @@ definition and the egress configuration.
 [AZT601]: https://microsoft.github.io/Azure-Threat-Research-Matrix/CredentialAccess/AZT601/AZT601/
 [TRR0034]: https://github.com/tired-labs/techniques/blob/main/reports/trr0034/azr/README.md
 
+[Technical Background]: #technical-background
 [Device Authorization Grant Internals]: #device-authorization-grant-internals
 [Authorization Code Flow Internals]: #authorization-code-flow-internals
 [Client Credentials and Federated Credential Exchange]: #client-credentials-and-federated-credential-exchange
