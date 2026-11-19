@@ -85,7 +85,6 @@
         "Linux auditd (open/openat syscall)"
       ],
       "properties": {
-        "Path": "/var/run/secrets/azure/tokens/azure-identity-token",
         "EnvVar": "AZURE_FEDERATED_TOKEN_FILE"
       },
       "style": {
