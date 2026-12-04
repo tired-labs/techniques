@@ -261,9 +261,9 @@ Sysmon 1 (ProcessCreate) records a newly created process, and Sysmon 10
 (ImageLoaded) logs a module loading into a process and is disabled by
 default.[^63]
 
-Win 4688 (Process Creation), "A new process has been created", generates every
-time a new process starts.[^76] The event's Audit Process Creation subcategory
-is off by default.[^76][^66]
+Win 4688 (Process Creation), "A new process has been created", generates
+whenever a new process starts.[^76] The event's Audit Process Creation
+subcategory is off by default.[^76][^66]
 
 For the policy value in [App-Bound Encryption], Sysmon 13 (RegistryValueSet)
 records registry value modifications and the DWORD value written.[^63] Win 4657
@@ -295,16 +295,16 @@ a call any process running as the user can make under the rule in [DPAPI]. The
 decrypted classic key can be extracted once and reused to decrypt login data
 later.[^78] System-level installs of Opera 139 and Vivaldi 8.3 save `v10` rows.
 
-This TRR derives from the event's `Read` symbol and `KERNEL_FILE_KEYWORD_READ`
-keyword[^69] that the reads of `Login Data` and `Local State` produce
-Microsoft-Windows-Kernel-File ETW 15 (Read) records in a trace session that
-enables the provider with that keyword. Under the conditions in [Telemetry],
-they can also produce Win 4663 (SACL) records.[^65] A copy of either file
-produces a Sysmon 11 (FileCreate) record at the destination path. The unwrap
-call produces a Win 4695 (DPAPI Activity) record when the Audit DPAPI Activity
-subcategory is audited, and a Microsoft-Windows-Crypto-DPAPI ETW 16385
-(DPAPIDefInformationTaskMessage) record under the channel condition in
-[Telemetry].
+This TRR derives from the `Read` symbol and `KERNEL_FILE_KEYWORD_READ` keyword
+of Kernel-File event 15[^69] that the reads of `Login Data` and `Local State`
+produce Microsoft-Windows-Kernel-File ETW 15 (Read) records in a trace session
+that enables the provider with that keyword. Under the conditions in
+[Telemetry], they can also produce Win 4663 (SACL) records.[^65] A copy of
+either file produces a Sysmon 11 (FileCreate) record at the destination path.
+The unwrap call produces a Win 4695 (DPAPI Activity) record when the Audit
+DPAPI Activity subcategory is audited, and a
+Microsoft-Windows-Crypto-DPAPI ETW 16385 (DPAPIDefInformationTaskMessage)
+record under the channel condition in [Telemetry].
 
 With administrative access to the victim, files under the browser profile paths
 can be read over SMB from another host.[^78] It follows that a copy made that
