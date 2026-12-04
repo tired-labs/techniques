@@ -142,6 +142,7 @@
       "caption": "Obtain Browser Process Handle",
       "labels": [
         "Sysmon 1 (ProcessCreate)",
+        "Win 4688 (Process Creation)",
         "Sysmon 10 (ProcessAccess)"
       ],
       "properties": {
@@ -189,6 +190,7 @@
       "caption": "Unwrap App-Bound Key",
       "labels": [
         "Sysmon 1 (ProcessCreate)",
+        "Win 4688 (Process Creation)",
         "Win 4695 (DPAPI Activity)",
         "Microsoft-Windows-Crypto-DPAPI ETW 16385 (DPAPIDefInformationTaskMessage)"
       ],
@@ -252,7 +254,7 @@
       "id": "n12",
       "position": {
         "x": 1344,
-        "y": 79
+        "y": 63
       },
       "caption": "Write File",
       "labels": [
@@ -275,11 +277,12 @@
       "id": "n13",
       "position": {
         "x": 1240,
-        "y": 260
+        "y": 244
       },
       "caption": "Create Process",
       "labels": [
-        "Sysmon 1 (ProcessCreate)"
+        "Sysmon 1 (ProcessCreate)",
+        "Win 4688 (Process Creation)"
       ],
       "properties": {
         "Image Directory": "C:\\Program Files\\Google\\Chrome\\Application"
