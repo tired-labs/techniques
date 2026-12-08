@@ -407,6 +407,11 @@ session Chrome 158.0.8127.38 does not use the App-Bound provider for new rows.
 
 ![TRR0000.WIN.A DDM](ddms/trr0000_win_a.png)
 
+The red path runs from Read Credential Store File through Read Wrapped Key
+Material and Unwrap Classic Chromium Key to Decrypt Credential Rows. Set
+Registry Value precedes the unwrap only in the second variant, and the
+`NTUSER.MAN` Write File only in the third.
+
 ### Procedure B: Chromium App-Bound Encryption (TRR0000.WIN.B)
 
 This procedure shares the same pipeline as TRR0000.WIN.A through Read Wrapped
@@ -516,6 +521,13 @@ decrypted.[^102]
 
 ![TRR0000.WIN.B DDM](ddms/trr0000_win_b.png)
 
+The red path runs from Read Credential Store File through Read Wrapped Key
+Material and Unwrap App-Bound Key to Decrypt Credential Rows. The Write File
+into the Chrome `Application` directory and Create Process precede the unwrap
+only in the first family, and Obtain Browser Process Handle only in the second
+and third. The fourth family adds no node: on the host, Unwrap App-Bound Key
+carries it as the `SYSTEM` value of `Permission`.
+
 ### Procedure C: Firefox NSS (TRR0000.WIN.C)
 
 This procedure shares the same pipeline as TRR0000.WIN.A through Read Wrapped
@@ -551,6 +563,11 @@ and so does not treat the set-password case as a separate procedure.
 #### Detection Data Model
 
 ![TRR0000.WIN.C DDM](ddms/trr0000_win_c.png)
+
+The red path runs from Read Credential Store File through Read Wrapped Key
+Material and Unwrap Firefox NSS Key to Decrypt Credential Rows. The `Primary
+password` value of `Permission` on Unwrap Firefox NSS Key applies only where a
+primary password is set.
 
 ## Available Emulation Tests
 
