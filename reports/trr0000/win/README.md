@@ -414,7 +414,7 @@ Registry Value precedes the unwrap only in the second variant, and the
 
 ### Procedure B: Chromium App-Bound Encryption
 
-This procedure shares the same pipeline as TRR0000.WIN.A through Read Wrapped
+This procedure shares the same pipeline as Procedure A through Read Wrapped
 Key Material. It decrypts saved credentials whose `password_value` prefix is
 `v20`,[^16] the format Chrome's rows take under the conditions in [App-Bound
 Encryption]. Edge 156 and Brave 156 can also save new rows in that format.
@@ -530,10 +530,10 @@ carries it as the `SYSTEM` value of `Permission`.
 
 ### Procedure C: Firefox NSS
 
-This procedure shares the same pipeline as TRR0000.WIN.A through Read Wrapped
+This procedure shares the same pipeline as Procedure A through Read Wrapped
 Key Material, reading `logins.json` and `key4.db` from the Firefox profile
 directory. Those reads can produce the records named for the two shared reads in
-TRR0000.WIN.A, under the same conditions. This procedure's unwrap operation is
+Procedure A, under the same conditions. This procedure's unwrap operation is
 obtaining the unwrapped NSS master key, by whichever mechanism.
 
 The browser's own mechanism is a `PK11SDR_Decrypt` call in a process that has
