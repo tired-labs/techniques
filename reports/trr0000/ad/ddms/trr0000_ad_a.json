@@ -1,0 +1,199 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "background-image": "",
+    "background-size": "100%",
+    "node-color": "#ffffff",
+    "border-width": 4,
+    "border-color": "#000000",
+    "radius": 50,
+    "node-padding": 5,
+    "node-margin": 2,
+    "outside-position": "auto",
+    "node-icon-image": "",
+    "node-background-image": "",
+    "icon-position": "inside",
+    "icon-size": 64,
+    "caption-position": "inside",
+    "caption-max-width": 200,
+    "caption-color": "#000000",
+    "caption-font-size": 16,
+    "caption-font-weight": "normal",
+    "label-position": "outside",
+    "label-display": "pill",
+    "label-color": "#000000",
+    "label-background-color": "#ffffff",
+    "label-border-color": "#000000",
+    "label-border-width": 2,
+    "label-font-size": 14,
+    "label-padding": 5,
+    "label-margin": 4,
+    "directionality": "directed",
+    "detail-position": "inline",
+    "detail-orientation": "parallel",
+    "arrow-width": 5,
+    "arrow-color": "#000000",
+    "margin-start": 5,
+    "margin-end": 5,
+    "margin-peer": 20,
+    "attachment-start": "normal",
+    "attachment-end": "normal",
+    "relationship-icon-image": "",
+    "type-color": "#000000",
+    "type-background-color": "#ffffff",
+    "type-border-color": "#000000",
+    "type-border-width": 0,
+    "type-font-size": 16,
+    "type-padding": 5,
+    "property-position": "outside",
+    "property-alignment": "colon",
+    "property-color": "#000000",
+    "property-font-size": 16,
+    "property-font-weight": "normal"
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "caption": "Receive Directory Request",
+      "labels": [
+        "Win 4624 (Logon)",
+        "Win 5145 (Detailed File Share)"
+      ],
+      "properties": {
+        "Protocol": "LDAP | ADWS | SAMR",
+        "Host": "Writable DC"
+      },
+      "style": {
+        "border-color": "#000000",
+        "caption-font-size": 16,
+        "label-position": "outside",
+        "label-font-size": 14,
+        "label-border-width": 2,
+        "property-font-size": 14
+      }
+    },
+    {
+      "id": "n1",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "caption": "Access AD Object",
+      "labels": [
+        "Win 4662 (SACL)"
+      ],
+      "properties": {
+        "Permission": "RIGHT_DS_WRITE_PROPERTY (member) | Self-Membership | RIGHT_DS_CREATE_CHILD"
+      },
+      "style": {
+        "border-color": "#000000",
+        "caption-font-size": 16,
+        "label-position": "outside",
+        "label-font-size": 14,
+        "label-border-width": 2,
+        "property-font-size": 14
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 1200,
+        "y": 0
+      },
+      "caption": "Write AD Attribute",
+      "labels": [
+        "Win 4732 (Security Group Management)",
+        "Win 4728 (Security Group Management)",
+        "Win 4756 (Security Group Management)",
+        "Win 4735 (Security Group Management)",
+        "Win 4737 (Security Group Management)",
+        "Win 4755 (Security Group Management)",
+        "Win 5136 (SACL)"
+      ],
+      "properties": {
+        "Object Class": "group",
+        "Attribute": "member"
+      },
+      "style": {
+        "border-color": "#000000",
+        "caption-font-size": 16,
+        "label-position": "outside",
+        "label-font-size": 14,
+        "label-border-width": 2,
+        "property-font-size": 14
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 800,
+        "y": 320
+      },
+      "caption": "Add Directory Object",
+      "labels": [
+        "Win 4731 (Security Group Management)",
+        "Win 4727 (Security Group Management)",
+        "Win 4754 (Security Group Management)",
+        "Win 5137 (SACL)"
+      ],
+      "properties": {
+        "Object Class": "group"
+      },
+      "style": {
+        "border-color": "#000000",
+        "caption-font-size": 16,
+        "label-position": "outside",
+        "label-font-size": 14,
+        "label-border-width": 2,
+        "property-font-size": 14
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "fromId": "n0",
+      "toId": "n1",
+      "type": "",
+      "properties": {},
+      "style": {
+        "arrow-color": "#f44e3b"
+      }
+    },
+    {
+      "id": "r1",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "if adding to an existing group",
+      "properties": {},
+      "style": {
+        "arrow-color": "#f44e3b"
+      }
+    },
+    {
+      "id": "r3",
+      "fromId": "n1",
+      "toId": "n3",
+      "type": "if creating the group with members",
+      "properties": {},
+      "style": {
+        "arrow-color": "#000000"
+      }
+    },
+    {
+      "id": "r4",
+      "fromId": "n3",
+      "toId": "n2",
+      "type": "",
+      "properties": {},
+      "style": {
+        "arrow-color": "#000000"
+      }
+    }
+  ]
+}
