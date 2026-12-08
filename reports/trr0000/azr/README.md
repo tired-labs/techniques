@@ -71,7 +71,7 @@ that URI once the user authenticates and consents; a `/token` request with
 it. Confidential web apps authenticate the redemption with a `client_secret` or
 a `client_assertion` JWT signed with a registered certificate. The response
 carries an access token and, only if `offline_access` was requested, a refresh
-token. A code may be used to redeem an access token only once.[^5]
+token.[^7] A code may be used to redeem an access token only once.[^5]
 
 ### Client Credentials and Federated Credential Exchange
 
@@ -85,12 +85,12 @@ cases set `client_assertion_type` to
 `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`. The `/.default` scope
 value tells the platform to issue a token for the direct application permissions
 configured for the resource, and refresh tokens are never granted with this
-flow. AKS workload identity presents the kubelet-projected service account JWT
-as the `client_assertion` at the Entra token endpoint, rather than requesting a
-token through the Instance Metadata Service (IMDS).[^9] The federated identity
-credential's `issuer`, `subject`, and `audience` values must case-sensitively
-match the corresponding claims in the token;[^10] when the checks pass, the
-platform issues an access token to the external workload.
+flow.[^8] AKS workload identity presents the kubelet-projected service account
+JWT as the `client_assertion` at the Entra token endpoint, rather than
+requesting a token through the Instance Metadata Service (IMDS).[^9] The
+federated identity credential's `issuer`, `subject`, and `audience` values must
+case-sensitively match the corresponding claims in the token;[^10] when the
+checks pass, the platform issues an access token to the external workload.
 
 ### The Instance Metadata Service
 
@@ -138,12 +138,13 @@ sign in, the default `expires_in` of a device code.[^4]
 The Conditional Access authentication flows condition explicitly targets device
 code flow.[^26] Protocol tracking state is sustained through subsequent
 refreshes, so a session that began with device code flow can remain subject to
-authentication flows policies. A tenant with security defaults enabled blocks
-authentication requests that use device code flow, and starting July 1, 2026,
-all new Microsoft Entra tenants block it as part of security defaults.[^27] The
-require-managed-device grant control and device state conditions are not
-supported with device code flow, because the device performing authentication
-cannot provide its device state to the device that is providing a code.[^28]
+authentication flows policies.[^26] A tenant with security defaults enabled
+blocks authentication requests that use device code flow, and starting July 1,
+2026, all new Microsoft Entra tenants block it as part of security
+defaults.[^27] The require-managed-device grant control and device state
+conditions are not supported with device code flow, because the device
+performing authentication cannot provide its device state to the device that is
+providing a code.[^28]
 
 ### OAuth Consent Framework
 
@@ -307,21 +308,20 @@ client-credentials grant and its own credential.[^8]
 
 In interactive token acquisition the authorization server may prompt the user
 for input, for example to sign in or to grant consent.[^5] Where the victim is
-prompted to sign in or to consent, the sign-in is an `Entra SigninLogs
-(Interactive sign-in)` row. The row's `AppId` column identifies the
-application.[^46] On either branch, the first consent to the application in the
-tenant produces an `Entra AuditLogs (Add service principal)` row. On the
-delegated branch the consent also produces `Entra AuditLogs (Consent to
-application)` and `Entra AuditLogs (Add delegated permission grant)` rows.[^54]
-On the application branch the admin consent carries the label `Entra AuditLogs
-(Add app role assignment to service principal)`, the app-only access activity in
-[Telemetry Surfaces]. The code redemption is an `Entra
-AADNonInteractiveUserSignInLogs (Authorization code redemption)` row.[^43] The
-client-credentials issuance is an `Entra AADServicePrincipalSignInLogs (Client
-credentials flow sign-in)` row carrying `ClientCredentialType`,
-`ServicePrincipalId`, and `AppId`.[^49] That the row lands in the victim
-tenant's log follows from consent creating the service principal there and the
-token request naming that tenant in its path.
+prompted to sign in, the sign-in is an `Entra SigninLogs (Interactive sign-in)`
+row. The row's `AppId` column identifies the application.[^46] On either branch,
+the first consent to the application in the tenant produces an `Entra AuditLogs
+(Add service principal)` row. On the delegated branch the consent also produces
+`Entra AuditLogs (Consent to application)` and `Entra AuditLogs (Add delegated
+permission grant)` rows.[^54] On the application branch the admin consent
+carries the label `Entra AuditLogs (Add app role assignment to service
+principal)`, the app-only access activity in [Telemetry Surfaces]. The code
+redemption is an `Entra AADNonInteractiveUserSignInLogs (Authorization code
+redemption)` row.[^43] The client-credentials issuance is an `Entra
+AADServicePrincipalSignInLogs (Client credentials flow sign-in)` row carrying
+`ClientCredentialType`, `ServicePrincipalId`, and `AppId`.[^49] That the row
+lands in the victim tenant's log follows from consent creating the service
+principal there and the token request naming that tenant in its path.
 
 #### Detection Data Model
 
@@ -343,9 +343,10 @@ produces as part of the vector's own technique. From the resource the adversary
 issues the token request to the managed identity token endpoint, using the
 endpoint and header of that host, and receives a bearer access token. On AKS, it
 follows from the IMDS default in [The Instance Metadata Service] that code in a
-pod can request a token for an identity attached to the node, and that request
-is an instance of this procedure. The kubelet managed identity is assigned to
-AKS nodes[^72] and has no default permissions.[^73]
+pod can request a token for an identity attached to the node. This TRR treats a
+pod's token request to the IMDS endpoint for an identity attached to the node as
+an instance of this procedure. The kubelet managed identity is assigned to AKS
+nodes[^72] and has no default permissions.[^73]
 
 For a request from code on an Azure VM, on an AKS node, or in an AKS pod that is
 not sandboxed, the connection to the token endpoint address is observable as a
@@ -431,12 +432,12 @@ definition and the egress configuration.
 
 ## Available Emulation Tests
 
-| ID            | Link                             |
-|---------------|----------------------------------|
-| TRR0000.AZR.A |                                  |
-| TRR0000.AZR.B |                                  |
-| TRR0000.AZR.C | [Atomic Test 1], [Atomic Test 2] |
-| TRR0000.AZR.D |                                  |
+| ID            | Link               |
+|---------------|--------------------|
+| TRR0000.AZR.A |                    |
+| TRR0000.AZR.B |                    |
+| TRR0000.AZR.C | [Atomic Tests 1-2] |
+| TRR0000.AZR.D |                    |
 
 ## References
 
@@ -520,8 +521,7 @@ definition and the egress configuration.
 [Sekoia - EvilTokens Device Code Phishing Part 1]: https://www.sekoia.com/blog/new-widespread-eviltokens-kit-device-code-phishing-as-a-service-part-1
 [Proofpoint - Phishing for Device Code Authorization Account Takeover]: https://www.proofpoint.com/us/blog/threat-insight/access-granted-phishing-device-code-authorization-account-takeover
 [Atomic Red Team T1528]: https://github.com/redcanaryco/atomic-red-team/tree/master/atomics/T1528
-[Atomic Test 1]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md#atomic-test-1-azure---functions-code-upload---functions-code-injection-via-blob-upload
-[Atomic Test 2]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md#atomic-test-2-azure---functions-code-upload---functions-code-injection-via-file-share-modification-to-retrieve-the-functions-identity-access-token
+[Atomic Tests 1-2]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md
 
 [^1]: [Microsoft Identity Platform OAuth 2.0 and OpenID Connect Protocols](https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols)
 [^2]: [RFC 8628 OAuth 2.0 Device Authorization Grant](https://datatracker.ietf.org/doc/html/rfc8628)
