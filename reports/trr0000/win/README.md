@@ -307,7 +307,7 @@ that procedure.
 | TRR0000.WIN.B | Chromium App-Bound Encryption     | Credential Access |
 | TRR0000.WIN.C | Firefox NSS                       | Credential Access |
 
-### Procedure A: Chromium Classic DPAPI (TRR0000.WIN.A)
+### Procedure A: Chromium Classic DPAPI
 
 This procedure decrypts saved credentials whose `password_value` prefix is
 `v10`.[^14] It unwraps `os_crypt.encrypted_key` with one user-context
@@ -405,14 +405,14 @@ session Chrome 158.0.8127.38 does not use the App-Bound provider for new rows.
 
 #### Detection Data Model
 
-![TRR0000.WIN.A DDM](ddms/trr0000_win_a.png)
+![DDM - Chromium Classic DPAPI](ddms/trr0000_win_a.png)
 
 The red path runs from Read Credential Store File through Read Wrapped Key
 Material and Unwrap Classic Chromium Key to Decrypt Credential Rows. Set
 Registry Value precedes the unwrap only in the second variant, and the
 `NTUSER.MAN` Write File only in the third.
 
-### Procedure B: Chromium App-Bound Encryption (TRR0000.WIN.B)
+### Procedure B: Chromium App-Bound Encryption
 
 This procedure shares the same pipeline as TRR0000.WIN.A through Read Wrapped
 Key Material. It decrypts saved credentials whose `password_value` prefix is
@@ -519,7 +519,7 @@ decrypted.[^102]
 
 #### Detection Data Model
 
-![TRR0000.WIN.B DDM](ddms/trr0000_win_b.png)
+![DDM - Chromium App-Bound Encryption](ddms/trr0000_win_b.png)
 
 The red path runs from Read Credential Store File through Read Wrapped Key
 Material and Unwrap App-Bound Key to Decrypt Credential Rows. The Write File
@@ -528,7 +528,7 @@ only in the first family, and Obtain Browser Process Handle only in the second
 and third. The fourth family adds no node: on the host, Unwrap App-Bound Key
 carries it as the `SYSTEM` value of `Permission`.
 
-### Procedure C: Firefox NSS (TRR0000.WIN.C)
+### Procedure C: Firefox NSS
 
 This procedure shares the same pipeline as TRR0000.WIN.A through Read Wrapped
 Key Material, reading `logins.json` and `key4.db` from the Firefox profile
@@ -562,7 +562,7 @@ and so does not treat the set-password case as a separate procedure.
 
 #### Detection Data Model
 
-![TRR0000.WIN.C DDM](ddms/trr0000_win_c.png)
+![DDM - Firefox NSS](ddms/trr0000_win_c.png)
 
 The red path runs from Read Credential Store File through Read Wrapped Key
 Material and Unwrap Firefox NSS Key to Decrypt Credential Rows. The `Primary
