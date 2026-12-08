@@ -386,11 +386,13 @@ condition in [App-Bound Encryption] fails are classic-key rows.
 
 A third variant begins with a file write: a single user can place a prepared
 hive as `NTUSER.MAN` in their home directory, and after a sign-out and sign-in
-the mandatory-profile functionality prioritizes it over `NTUSER.DAT` as the
-user hive.[^90] On Windows 11 Pro 26H2, a local account whose only group is
-`Users` can copy a prepared hive file to `NTUSER.MAN` in its own profile root,
-and the file can load as that account's hive at its next sign-in. How an account
-without administrative rights comes to hold a loadable hive file is not
+the mandatory-profile functionality prioritizes it over `NTUSER.DAT` as the user
+hive.[^90] On Windows 11 Pro 26H2, a local account whose only group is `Users`
+can copy a prepared hive file to `NTUSER.MAN` in its own profile root, and the
+file can load as that account's hive at its next sign-in. The Offline Registry
+Library needs only read access to open a hive file and write access to save one,
+which makes it possible to modify a hive with standard user privileges.[^91]
+Whether a hive file saved with the library loads as a user hive is not
 established. Placing the file by a copy produces a Sysmon 11 (FileCreate)
 record.
 
@@ -398,7 +400,7 @@ In the session that follows, `GetProfileType`, the call named in [App-Bound
 Encryption], can report a profile type greater than zero. With no policy value,
 Chrome 158 can then save a new row as `v10` while an earlier row stays `v20`. It
 follows from the check in [App-Bound Encryption] and from `GetProfileType`
-retrieving the type of profile loaded for the current user[^91] that in such a
+retrieving the type of profile loaded for the current user[^92] that in such a
 session Chrome 158.0.8127.38 does not use the App-Bound provider for new rows.
 
 #### Detection Data Model
@@ -433,7 +435,7 @@ isolation prevents. This TRR describes four families of mechanisms that reach
 the key. The first calls `DecryptData` from a payload in the browser's install
 directory: the attacker first acquires local administrator privileges and places
 the payload in `%PROGRAMFILES%\Google\Chrome\Application`, so the caller path
-matches.[^92] The payload's creation at that path produces a Sysmon 11
+matches.[^93] The payload's creation at that path produces a Sysmon 11
 (FileCreate) record. Under Sysmon version 15.15, a same-volume rename or a hard
 link into the Chrome 157 install directory produces no such record. Under the
 same Sysmon version, starting a file placed there by either route, or by a copy,
@@ -442,36 +444,36 @@ directory.
 
 The second calls `DecryptData` from inside a browser process. The attacker
 injects code into a Chrome process (`chrome.exe`), launched or already
-running;[^93][^18] this TRR treats the call from the injected process as passing
+running;[^94][^18] this TRR treats the call from the injected process as passing
 the path check. Or the attacker creates a suspended browser process and calls
-`DecryptData` from a payload hollowed into it;[^94] this TRR treats that call,
+`DecryptData` from a payload hollowed into it;[^95] this TRR treats that call,
 made from a process created from the installed `chrome.exe`, as passing the path
-check too. The hollowing works on Chrome, Brave, and Edge,[^94] and Brave's
-browser image is `brave.exe`.[^95] This TRR treats the process created for Brave
+check too. The hollowing works on Chrome, Brave, and Edge,[^95] and Brave's
+browser image is `brave.exe`.[^96] This TRR treats the process created for Brave
 as running `brave.exe`.
 
 A browser process that the attacker's process creates produces a Sysmon 1
 (ProcessCreate) record, and the handle `CreateProcess` returns has
-`PROCESS_ALL_ACCESS` to the new process.[^96] Under Sysmon version 15.15, the
+`PROCESS_ALL_ACCESS` to the new process.[^97] Under Sysmon version 15.15, the
 process that creates a Chrome 157 browser process can also be the source of a
 Sysmon 10 (ProcessAccess) record at that creation. `WriteProcessMemory`
-requires a handle with write access to the target process.[^97] Where the
+requires a handle with write access to the target process.[^98] Where the
 attacker's process opens a running browser process to obtain that handle, the
 open produces a Sysmon 10 (ProcessAccess) record.
 
 The third issues no COM call from the attacker's process. A debugger attached
 with `DebugActiveProcess` to a browser process it spawned suspended reads the
 key from the browser's memory with `ReadProcessMemory` after the browser's own
-call that decrypts the App-Bound key.[^98] This TRR derives from the key being
+call that decrypts the App-Bound key.[^99] This TRR derives from the key being
 present after that call that the browser's own `DecryptData` call ran and passed
 validation as the browser process, and that the attacker presents no caller
 path. It follows that on this family the `Local State` read is the browser's
 own.
 
-The browser image is `chrome.exe`[^93] or `msedge.exe`,[^99] and its creation
+The browser image is `chrome.exe`[^94] or `msedge.exe`,[^100] and its creation
 produces the Sysmon 1 (ProcessCreate) record named above. The caller of
 `DebugActiveProcess` must be able to open the target for
-`PROCESS_ALL_ACCESS`.[^100] The open for that attach produces a Sysmon 10
+`PROCESS_ALL_ACCESS`.[^101] The open for that attach produces a Sysmon 10
 (ProcessAccess) record. Under Sysmon version 15.15, a debugger that receives a
 Chrome 157 browser process through a process-creation debug event can also be
 the source of a Sysmon 10 (ProcessAccess) record. The same holds for a browser
@@ -497,18 +499,18 @@ those two calls yield can still require the CNG step in the note under
 [App-Bound Encryption].[^45]
 
 The same two unwraps can run off the host, from files alone and with no code
-execution on the victim.[^101] The file set is `Login Data`, `Local State`, the
+execution on the victim.[^102] The file set is `Login Data`, `Local State`, the
 user's master key, the SYSTEM master key, and the `Google Chromekey1` CNG key
-file.[^101] The SYSTEM master keys sit under
+file.[^102] The SYSTEM master keys sit under
 `C:\Windows\System32\Microsoft\Protect\S-1-5-18\User\` and are encrypted with
 the `DPAPI_SYSTEM` LSA secret, which can be extracted from offline copies of the
-SYSTEM and SECURITY hives.[^101] It follows from the LSA call in [DPAPI] and the
+SYSTEM and SECURITY hives.[^102] It follows from the LSA call in [DPAPI] and the
 service's two calls in [App-Bound Encryption] that none of the service's four
 records above arises on the victim for that unwrap. Where the Key Storage
 Provider uses software-based storage, the private keys in the CNG key file are
-protected with a SYSTEM DPAPI master key.[^101] In that case, with the proper
+protected with a SYSTEM DPAPI master key.[^102] In that case, with the proper
 keys, the file can be decrypted, its key extracted, and the App-Bound key
-decrypted.[^101]
+decrypted.[^102]
 
 #### Detection Data Model
 
@@ -527,7 +529,7 @@ loaded `nss3.dll`, as described in [Firefox and NSS], and, where Sysmon is
 configured to log image loads, that load produces a Sysmon 7 (ImageLoaded)
 record. A variant re-implements the key derivation and the decryption in the
 attacker's own runtime without NSS and runs it against copied profile files
-with the primary password as input where one is set.[^102] Because it works
+with the primary password as input where one is set.[^103] Because it works
 on copies, and the profile root sits by default in the roaming folder named
 in [Firefox and NSS],[^50] this TRR treats it as able to run off-host. No NSS
 library loads on the victim, so it follows that Sysmon 7 (ImageLoaded) has no
@@ -537,9 +539,9 @@ When a primary password is set, which the `PrimaryPassword` policy can
 require,[^61] it follows from the slot authentication in [Firefox and NSS] that
 `PK11SDR_Decrypt` fails without the password in a process whose internal key
 slot is not already logged in. This TRR treats two ways of obtaining the
-password as instances: capturing the password as the user types it,[^103] and
+password as instances: capturing the password as the user types it,[^104] and
 guessing it offline against `key4.db`, for which a cracking mode
-exists.[^104][^105] This TRR derives from the same authentication that, after
+exists.[^105][^106] This TRR derives from the same authentication that, after
 one entry of the primary password in a Firefox 160.0.1 process, code in that
 process can call `PK11SDR_Decrypt` and receive plaintext without supplying the
 password while the token stays logged in. This TRR treats a set primary
@@ -552,11 +554,11 @@ and so does not treat the set-password case as a separate procedure.
 
 ## Available Emulation Tests
 
-| ID            | Link |
-|---------------|------|
-| TRR0000.WIN.A | [Atomic Test 1], [Atomic Test 3], [Atomic Test 4], [Atomic Test 5], [Atomic Test 7], [Atomic Test 10], [Atomic Test 11], [Atomic Test 13], [Atomic Test 15], [Atomic Test 16], [Atomic Test 17] |
-| TRR0000.WIN.B |      |
-| TRR0000.WIN.C | [Atomic Test 6], [Atomic Test 8], [Atomic Test 10], [Atomic Test 16] |
+| ID            | Link                                        |
+|---------------|---------------------------------------------|
+| TRR0000.WIN.A | [Atomic Tests 1, 3-5, 7, 10-11, 13, 15, 17] |
+| TRR0000.WIN.B |                                             |
+| TRR0000.WIN.C | [Atomic Tests 6, 8, 16]                     |
 
 ## References
 
@@ -611,19 +613,8 @@ and so does not treat the set-password case as a separate procedure.
 [Offensive DPAPI with Nemesis - SpecterOps]: https://specterops.io/blog/2026/03/04/offensive-dpapi-with-nemesis/
 [firepwd - lclevy]: https://github.com/lclevy/firepwd
 [Atomic Red Team T1555.003]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md
-[Atomic Test 1]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-1-run-chrome-password-collector
-[Atomic Test 3]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-3-lazagne---credentials-from-browser
-[Atomic Test 4]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-4-simulating-access-to-chrome-login-data
-[Atomic Test 5]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-5-simulating-access-to-opera-login-data
-[Atomic Test 6]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-6-simulating-access-to-windows-firefox-login-data
-[Atomic Test 7]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-7-simulating-access-to-windows-edge-login-data
-[Atomic Test 8]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-8-decrypt-mozilla-passwords-with-firepwdpy
-[Atomic Test 10]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-10-stage-popular-credential-files-for-exfiltration
-[Atomic Test 11]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-11-winpwn---browserpwn
-[Atomic Test 13]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-13-winpwn---powersharppack---sharpweb-for-browser-credentials
-[Atomic Test 15]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-15-webbrowserpassview---credentials-from-browser
-[Atomic Test 16]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-16-browserstealer-chrome--firefox--microsoft-edge
-[Atomic Test 17]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md#atomic-test-17-dump-chrome-login-data-with-esentutl
+[Atomic Tests 1, 3-5, 7, 10-11, 13, 15, 17]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md
+[Atomic Tests 6, 8, 16]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1555.003/T1555.003.md
 
 [^1]: [MITRE ATT&CK T1539 - Steal Web Session Cookie](https://attack.mitre.org/techniques/T1539/)
 [^2]: [MITRE ATT&CK T1555.003 - Credentials from Web Browsers](https://attack.mitre.org/techniques/T1555/003/)
@@ -715,18 +706,19 @@ and so does not treat the set-password case as a separate procedure.
 [^88]: [User Account Control for Game Developers - Microsoft Learn](https://learn.microsoft.com/windows/win32/dxtecharts/user-account-control-for-game-developers#file-access-as-a-standard-user)
 [^89]: [policy_loader_win.cc - Chromium](https://raw.githubusercontent.com/chromium/chromium/main/components/policy/core/common/policy_loader_win.cc)
 [^90]: [The Windows Registry Adventure #7: Attack surface analysis - Google Project Zero](https://projectzero.google/2025/05/the-windows-registry-adventure-7-attack-surface.html)
-[^91]: [GetProfileType - Microsoft Learn](https://learn.microsoft.com/windows/win32/api/userenv/nf-userenv-getprofiletype)
-[^92]: [Glove Stealer leveraging IElevator - Gen Digital](https://www.gendigital.com/blog/insights/research/glove-stealer)
-[^93]: [Katz and Mouse Game - Elastic Security Labs](https://www.elastic.co/security-labs/threat-command/katz-and-mouse-game)
-[^94]: [Chrome App-Bound Encryption Decryption - xaitax](https://github.com/xaitax/Chrome-App-Bound-Encryption-Decryption)
-[^95]: [Brave chrome_constants.cc - brave-core](https://raw.githubusercontent.com/brave/brave-core/master/chromium_src/chrome/common/chrome_constants.cc)
-[^96]: [Process Security and Access Rights - Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights)
-[^97]: [WriteProcessMemory - Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-writeprocessmemory)
-[^98]: [VoidStealer debugger-based ABE bypass - Gen Digital](https://www.gendigital.com/blog/insights/research/voidstealer-abe-bypass)
-[^99]: [Microsoft Edge crashes or fails to launch - Microsoft Learn](https://learn.microsoft.com/en-us/troubleshoot/microsoft-edge/performance/edge-crashes-fails-to-launch)
-[^100]: [DebugActiveProcess - Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-debugactiveprocess)
-[^101]: [Offensive DPAPI with Nemesis - SpecterOps](https://specterops.io/blog/2026/03/04/offensive-dpapi-with-nemesis/)
-[^102]: [firepwd readme - lclevy](https://raw.githubusercontent.com/lclevy/firepwd/master/readme.md)
-[^103]: [MITRE ATT&CK T1056.001 - Keylogging](https://attack.mitre.org/techniques/T1056/001/)
-[^104]: [Example hashes - hashcat wiki](https://hashcat.net/wiki/doku.php?id=example_hashes)
-[^105]: [Bug 524403 - softtoken's master password KDF process should be stronger - Mozilla Bugzilla](https://bugzilla.mozilla.org/show_bug.cgi?id=524403)
+[^91]: [About the Offline Registry Library - Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/devnotes/about-the-offline-registry-library)
+[^92]: [GetProfileType - Microsoft Learn](https://learn.microsoft.com/windows/win32/api/userenv/nf-userenv-getprofiletype)
+[^93]: [Glove Stealer leveraging IElevator - Gen Digital](https://www.gendigital.com/blog/insights/research/glove-stealer)
+[^94]: [Katz and Mouse Game - Elastic Security Labs](https://www.elastic.co/security-labs/threat-command/katz-and-mouse-game)
+[^95]: [Chrome App-Bound Encryption Decryption - xaitax](https://github.com/xaitax/Chrome-App-Bound-Encryption-Decryption)
+[^96]: [Brave chrome_constants.cc - brave-core](https://raw.githubusercontent.com/brave/brave-core/master/chromium_src/chrome/common/chrome_constants.cc)
+[^97]: [Process Security and Access Rights - Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights)
+[^98]: [WriteProcessMemory - Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-writeprocessmemory)
+[^99]: [VoidStealer debugger-based ABE bypass - Gen Digital](https://www.gendigital.com/blog/insights/research/voidstealer-abe-bypass)
+[^100]: [Microsoft Edge crashes or fails to launch - Microsoft Learn](https://learn.microsoft.com/en-us/troubleshoot/microsoft-edge/performance/edge-crashes-fails-to-launch)
+[^101]: [DebugActiveProcess - Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-debugactiveprocess)
+[^102]: [Offensive DPAPI with Nemesis - SpecterOps](https://specterops.io/blog/2026/03/04/offensive-dpapi-with-nemesis/)
+[^103]: [firepwd readme - lclevy](https://raw.githubusercontent.com/lclevy/firepwd/master/readme.md)
+[^104]: [MITRE ATT&CK T1056.001 - Keylogging](https://attack.mitre.org/techniques/T1056/001/)
+[^105]: [Example hashes - hashcat wiki](https://hashcat.net/wiki/doku.php?id=example_hashes)
+[^106]: [Bug 524403 - softtoken's master password KDF process should be stronger - Mozilla Bugzilla](https://bugzilla.mozilla.org/show_bug.cgi?id=524403)
