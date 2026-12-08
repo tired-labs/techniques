@@ -6,7 +6,7 @@
 |--------------|--------------------------------------------------------|
 | ID           | TRR0000                                                |
 | External IDs | [AZT203], [AZT601], [T1528]                            |
-| Tactics      | Credential Access                                      |
+| Tactics      | Credential Access, Initial Access                      |
 | Platforms    | Azure                                                  |
 | Contributors | John McGuinness                                        |
 
@@ -241,7 +241,7 @@ that procedure.
 | ID | Title | Tactic |
 |---|---|---|
 | TRR0000.AZR.A | Device Code Phishing | Credential Access |
-| TRR0000.AZR.B | Multi-Tenant Illicit Consent Grant | Credential Access |
+| TRR0000.AZR.B | Multi-Tenant Illicit Consent Grant | Credential Access, Initial Access |
 | TRR0000.AZR.C | Managed Identity Token Retrieval | Credential Access |
 | TRR0000.AZR.D | AKS Workload Identity Token Theft | Credential Access |
 
@@ -431,10 +431,12 @@ definition and the egress configuration.
 
 ## Available Emulation Tests
 
-| ID      | Link                                                        |
-|---------|-------------------------------------------------------------|
-| T1528-1 | [Atomic Test 1 - Functions Code Injection via Blob Upload]  |
-| T1528-2 | [Atomic Test 2 - Functions Code Injection via File Share]   |
+| ID            | Link                             |
+|---------------|----------------------------------|
+| TRR0000.AZR.A |                                  |
+| TRR0000.AZR.B |                                  |
+| TRR0000.AZR.C | [Atomic Test 1], [Atomic Test 2] |
+| TRR0000.AZR.D |                                  |
 
 ## References
 
@@ -518,12 +520,12 @@ definition and the egress configuration.
 [Sekoia - EvilTokens Device Code Phishing Part 1]: https://www.sekoia.com/blog/new-widespread-eviltokens-kit-device-code-phishing-as-a-service-part-1
 [Proofpoint - Phishing for Device Code Authorization Account Takeover]: https://www.proofpoint.com/us/blog/threat-insight/access-granted-phishing-device-code-authorization-account-takeover
 [Atomic Red Team T1528]: https://github.com/redcanaryco/atomic-red-team/tree/master/atomics/T1528
-[Atomic Test 1 - Functions Code Injection via Blob Upload]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md#atomic-test-1-azure---functions-code-upload---functions-code-injection-via-blob-upload
-[Atomic Test 2 - Functions Code Injection via File Share]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md#atomic-test-2-azure---functions-code-upload---functions-code-injection-via-file-share-modification-to-retrieve-the-functions-identity-access-token
+[Atomic Test 1]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md#atomic-test-1-azure---functions-code-upload---functions-code-injection-via-blob-upload
+[Atomic Test 2]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1528/T1528.md#atomic-test-2-azure---functions-code-upload---functions-code-injection-via-file-share-modification-to-retrieve-the-functions-identity-access-token
 
 [^1]: [Microsoft Identity Platform OAuth 2.0 and OpenID Connect Protocols](https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols)
 [^2]: [RFC 8628 OAuth 2.0 Device Authorization Grant](https://datatracker.ietf.org/doc/html/rfc8628)
-[^3]: [Dynamics 365 Warehouse Management App User-Based Authentication](https://learn.microsoft.com/dynamics365/supply-chain/warehousing/warehouse-app-authenticate-user-based)
+[^3]: [Dynamics 365 Warehouse Management App User-Based Authentication](https://learn.microsoft.com/dynamics365/supply-chain/supply-chain-management-mobile-app/authenticate-user-based)
 [^4]: [Microsoft Identity Platform OAuth 2.0 Device Authorization Grant](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
 [^5]: [MSAL Authentication Flows](https://learn.microsoft.com/entra/identity-platform/msal-authentication-flows)
 [^6]: [Microsoft Identity Platform Breaking Changes Reference](https://learn.microsoft.com/entra/identity-platform/reference-breaking-changes)
