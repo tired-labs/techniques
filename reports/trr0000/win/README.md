@@ -70,15 +70,18 @@ Commonly observed lure types include:
   unstable browser. The CrashFix variant relies on this exact framing, 
   presenting a fake browser crash dialog to make the remedial action seem 
   necessary for system stabilization [^4].
+  
   ![CrashFix Lure](images/crashfix.png)
   
 - Fake verification, CAPTCHA, or "unblock" pages impersonating trusted vendors 
   such as Google and Cloudflare, which are widely used to spread multiple 
   malware families [^2].
+  
   ![CAPTCHA Lure](images/fake-captcha.png)
   
 - Fake software update or security alert prompts that claim the user must run 
   a command to patch, update, or protect the machine.
+  
   ![Update Lure](images/fake-update.png)
 
 ## Payloads
