@@ -13,14 +13,14 @@
 ## Technique Overview
 
 Clickfix does not refer to a single attack, but rather to an evolving family of 
-social engineering mechanisms in which a user is lured into initiating malicious 
+social engineering mechanisms in which a user is lured into initiating malicious
 code through a copy and paste action disguised as a "quick fix" to common 
 computer issues. This style of attack has undergone numerous and continued 
-iterations, morphing into variants that target alternate execution vectors, such 
+iterations, morphing into variants that target alternate execution vectors, such
 as using the explorer address bar to launch cmd in the case of the FileFix 
 variant. While the specifics regarding the social engineering lure and 
 underlying execution method vary by chosen variant and threat actor, they all 
-rely on the underlying copy/paste operations. Though an attempt has been made to 
+rely on the underlying copy/paste operations. Though an attempt has been made to
 procedurally cover the currently use variants it should be noted that this form 
 of social engineering is in widespread use and new execution methods may still 
 emerge. While originally a Windows attack, variants exist that target MacOS and 
@@ -29,7 +29,7 @@ Linux [^1]. This TRR is scoped to the Windows platform.
 ## Technical Background
 
 The defining mechanic of the ClickFix family of attacks is the abuse of the 
-clipboard. Instead of simply dropping a malicious file, ClickFix style campaigns 
+clipboard. Instead of simply dropping a malicious file, ClickFix style campaigns
 utilize JavaScript payloads on fake or cloned web pages to silently copy a 
 highly obfuscated command, often Base64 encoded PowerShell script or shell 
 commands, directly into the user's system clipboard without the user's 
@@ -42,13 +42,13 @@ The resultant action appears as standard user-initiated activity.
 
 Modern advanced phishing techniques like ClickFix are specifically engineered 
 with detection evasion techniques (e.g., obfuscation, domain rotation) that 
-bypass traditional security tools, including email scanners and network proxies. 
+bypass traditional security tools, including email scanners and network proxies.
 Because the malicious code execution is copied inside the browser's controlled 
 sandbox, typical perimeter defenses lose visibility. Consequently, the only 
 viable "last resort" opportunity for mitigation is on the endpoint, after the 
 user has interacted with the phishing content [^2], [^3].
 
-## Phishing Lures
+### Phishing Lures
 
 Every ClickFix attack depends on the victim voluntarily performing the copy and 
 paste action, so the success of the technique rests almost entirely on the 
@@ -84,9 +84,9 @@ Commonly observed lure types include:
   
   ![Update Lure](images/fake-update.png)
 
-## Payloads
+### Payloads
 
-The string copied to the clipboard is the actual malicious payload of a ClickFix 
+The string copied to the clipboard is the actual malicious payload of a ClickFix
 attack. In most campaigns this is a highly obfuscated PowerShell script, 
 frequently delivered as a Base64-encoded one-liner. Payloads of this type share 
 a number of typical characteristics. Encoded execution is common, using `-enc` 
@@ -108,28 +108,28 @@ reverse shell; at its most complex it is a multi-stage implant delivery chain,
 but in every case the clipboard string is the vector that hands the code to a 
 trusted interpreter.
 
-## ClickFix Variants
+### ClickFix Variants
 
 Because the ClickFix technique is used so widely, it has spawned a large number
 of evolutions of the original attack [^6]. There is no authoritative standard
 for distinguishing the members of this "ClickFix family of attacks," but their
-execution vectors fall into a small number of broad groups [^7]. These groupings 
+execution vectors fall into a small number of broad groups [^7]. These groupings
 tend to categorize variants by the type of lure used and where the victim is 
-ultimately steered to paste the copied payload but the clipboard mechanic itself 
-remains constant across all forms of ClickFix attacks. [^6], [^7]. This TRR will 
+ultimately steered to paste the copied payload but the clipboard mechanic itself
+remains constant across all forms of ClickFix attacks. [^6], [^7]. This TRR will
 not focus on the exploration of all variants as the definitions tend to be 
 superficial and prone to becoming outdated. The Procedures found in this TRR 
 broadly cover the most common variants as defined by their execution methods.
 
-## RunMRU and TypedPaths Registry Keys
+### RunMRU and TypedPaths Registry Keys
 
-While both the Run dialog and the File Explorer address bar are common locations 
+While both the Run dialog and the File Explorer address bar are common locations
 for ClickFix payloads to be pasted, they also both leave [Most Recently Used] 
 (MRU) artifacts in the registry. Each of these MRU registry keys provides a 
 unique detection opportunity for the ClickFix variant that drives that surface.
 
 For the Run dialog, the MRU key located at 
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU` within a user's 
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU` within a user's
 `NTUSER.DAT` file. This artifact records the full command history as input by 
 the user storing the last 26 strings entered. These values are stored as 
 sequential lowercase letters; the first value added is named “a”, the second 
@@ -147,7 +147,7 @@ path in the value named `url1`, the next in `url2`, and so on [^9]. As new
 paths are entered, they are applied to the `url1` value and all existing values 
 are incremented (i.e. `url1` will always be the most recently entered path).
 
-## Clipboard Data
+### Clipboard Data
 
 The core functionality of the entire ClickFix attack family is the use of the
 clipboard as a means of payload delivery. The clipboard in this context revolves
@@ -190,7 +190,7 @@ registry this way are always done by the `explorer.exe` process.
 
 ![Procedure B DDM](ddms/trr0000_win_b.png)
 
-A ClickFix variant whose clipboard content is pasted directly into its executing 
+A ClickFix variant whose clipboard content is pasted directly into its executing
 program falls under this category. At a fundamental level, this activity is 
 harder to detect as running benign system binaries and accessing clipboard 
 contents are both expected and frequent end user behavior. There are also as 
@@ -200,7 +200,7 @@ customization makes detecting on application execution unreliable. Sysmon
 EventID 24 and Microsoft Defender XDR `GetClipboardData` Actions can be used to 
 monitor for malicious content being written to and read from the clipboard, 
 respectively. While the final `Create New Process` process event of this DDM is 
-technically optional, attackers frequently do spawn a child process from the one 
+technically optional, attackers frequently do spawn a child process from the one
 that read the clipboard.
 
 ### Procedure C: ClickFix: FileFix
@@ -213,7 +213,7 @@ File Explorer address bar and pastes a crafted file path or command string
 malicious code associated with it, for example through `mshta.exe` or other 
 advanced scripting constructs. [^12] Any path pasted into the File Explorer 
 address bar is recorded in the TypedPaths key at 
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths`. Monitoring 
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths`. Monitoring
 changes to this key (Windows Security Log [EventID 4657] and Sysmon [EventID 
 13]) for the addition of unusual, command-like, or remote paths can therefore 
 identify FileFix activity directly, without relying on clipboard events. [^9].
