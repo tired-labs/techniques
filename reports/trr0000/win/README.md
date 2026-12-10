@@ -218,6 +218,11 @@ changes to this key (Windows Security Log [EventID 4657] and Sysmon [EventID
 13]) for the addition of unusual, command-like, or remote paths can therefore 
 identify FileFix activity directly, without relying on clipboard events. [^9].
 
+## Available Emulation Tests
+| ID       | Link     |
+|----------|----------|
+|          |          |
+
 ## References
 
 - [Think before you Click(Fix)]
