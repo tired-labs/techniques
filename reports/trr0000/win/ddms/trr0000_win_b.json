@@ -1,0 +1,169 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "background-image": "",
+    "background-size": "100%",
+    "node-color": "#ffffff",
+    "border-width": 2,
+    "border-color": "#a4dd00",
+    "radius": 50,
+    "node-padding": 5,
+    "node-margin": 2,
+    "outside-position": "auto",
+    "node-icon-image": "",
+    "node-background-image": "",
+    "icon-position": "inside",
+    "icon-size": 64,
+    "caption-position": "inside",
+    "caption-max-width": 200,
+    "caption-color": "#000000",
+    "caption-font-size": 50,
+    "caption-font-weight": "normal",
+    "label-position": "outside",
+    "label-display": "pill",
+    "label-color": "#000000",
+    "label-background-color": "#ffffff",
+    "label-border-color": "#000000",
+    "label-border-width": 2,
+    "label-font-size": 16,
+    "label-padding": 5,
+    "label-margin": 4,
+    "directionality": "directed",
+    "detail-position": "inline",
+    "detail-orientation": "parallel",
+    "arrow-width": 5,
+    "arrow-color": "#000000",
+    "margin-start": 5,
+    "margin-end": 5,
+    "margin-peer": 20,
+    "attachment-start": "normal",
+    "attachment-end": "normal",
+    "relationship-icon-image": "",
+    "type-color": "#000000",
+    "type-background-color": "#ffffff",
+    "type-border-color": "#000000",
+    "type-border-width": 0,
+    "type-font-size": 16,
+    "type-padding": 5,
+    "property-position": "outside",
+    "property-alignment": "colon",
+    "property-color": "#000000",
+    "property-font-size": 16,
+    "property-font-weight": "normal"
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "position": {
+        "x": -1185,
+        "y": -32
+      },
+      "caption": "Set Clipboard Data",
+      "labels": [
+        "Sysmon 24"
+      ],
+      "properties": {
+        "Process": "Any Browser"
+      },
+      "style": {
+        "border-color": "#a4dd00",
+        "label-position": "outside",
+        "label-font-size": 16,
+        "label-border-width": 2,
+        "border-width": 2
+      }
+    },
+    {
+      "id": "n1",
+      "position": {
+        "x": -1004.0002159167439,
+        "y": -32.000000000000014
+      },
+      "caption": "Social Engineering",
+      "labels": [],
+      "properties": {},
+      "style": {
+        "border-color": "#a4dd00",
+        "border-width": 2
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": -1004.0002159167439,
+        "y": 148.99978408325615
+      },
+      "caption": "Launch Executing Process",
+      "labels": [
+        "Winlog 4688",
+        "Sysmon 1"
+      ],
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": -823.0004318334877,
+        "y": 148.99978408325615
+      },
+      "caption": "Get Clipboard Data",
+      "style": {},
+      "labels": [
+        "XDR GetClipboardData"
+      ],
+      "properties": {}
+    },
+    {
+      "id": "n5",
+      "position": {
+        "x": -642.0006477502316,
+        "y": 148.99978408325612
+      },
+      "caption": "Create New Process",
+      "style": {
+        "border-color": "#b3b3b3"
+      },
+      "labels": [
+        "Winlog 4688",
+        "Sysmon 1"
+      ],
+      "properties": {}
+    }
+  ],
+  "relationships": [
+    {
+      "id": "n0",
+      "fromId": "n0",
+      "toId": "n1",
+      "type": "",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "n1",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "n2",
+      "type": "",
+      "style": {},
+      "properties": {},
+      "fromId": "n2",
+      "toId": "n3"
+    },
+    {
+      "id": "n3",
+      "type": "",
+      "style": {},
+      "properties": {},
+      "fromId": "n3",
+      "toId": "n5"
+    }
+  ]
+}

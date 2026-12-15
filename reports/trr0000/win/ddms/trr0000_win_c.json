@@ -1,0 +1,212 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "background-image": "",
+    "background-size": "100%",
+    "node-color": "#ffffff",
+    "border-width": 4,
+    "border-color": "#000000",
+    "radius": 50,
+    "node-padding": 5,
+    "node-margin": 2,
+    "outside-position": "auto",
+    "node-icon-image": "",
+    "node-background-image": "",
+    "icon-position": "inside",
+    "icon-size": 64,
+    "caption-position": "inside",
+    "caption-max-width": 200,
+    "caption-color": "#000000",
+    "caption-font-size": 50,
+    "caption-font-weight": "normal",
+    "label-position": "inside",
+    "label-display": "pill",
+    "label-color": "#000000",
+    "label-background-color": "#ffffff",
+    "label-border-color": "#000000",
+    "label-border-width": 4,
+    "label-font-size": 40,
+    "label-padding": 5,
+    "label-margin": 4,
+    "directionality": "directed",
+    "detail-position": "inline",
+    "detail-orientation": "parallel",
+    "arrow-width": 5,
+    "arrow-color": "#000000",
+    "margin-start": 5,
+    "margin-end": 5,
+    "margin-peer": 20,
+    "attachment-start": "normal",
+    "attachment-end": "normal",
+    "relationship-icon-image": "",
+    "type-color": "#000000",
+    "type-background-color": "#ffffff",
+    "type-border-color": "#000000",
+    "type-border-width": 0,
+    "type-font-size": 16,
+    "type-padding": 5,
+    "property-position": "outside",
+    "property-alignment": "colon",
+    "property-color": "#000000",
+    "property-font-size": 16,
+    "property-font-weight": "normal"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "position": {
+        "x": 129,
+        "y": -3.999999999999986
+      },
+      "caption": "Set Clipboard Data",
+      "labels": [
+        "Sysmon 24"
+      ],
+      "properties": {
+        "Process": "Any Browser"
+      },
+      "style": {
+        "border-color": "#a4dd00",
+        "label-position": "outside",
+        "label-font-size": 16,
+        "label-border-width": 2,
+        "border-width": 2
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 309.99978408325615,
+        "y": -4
+      },
+      "caption": "Social Engineering",
+      "labels": [],
+      "properties": {},
+      "style": {
+        "border-color": "#a4dd00",
+        "border-width": 2
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 309.99978408325615,
+        "y": 176.99978408325615
+      },
+      "caption": "Launch File Explorer",
+      "labels": [],
+      "properties": {
+        "User Input": "Win+E"
+      },
+      "style": {
+        "border-color": "#a4dd00",
+        "border-width": 2
+      }
+    },
+    {
+      "id": "n4",
+      "position": {
+        "x": 490.99956816651235,
+        "y": 176.99978875528706
+      },
+      "caption": "Get Clipboard Data",
+      "labels": [
+        "XDR GetClipboardData"
+      ],
+      "properties": {},
+      "style": {
+        "border-color": "#a4dd00",
+        "border-width": 2,
+        "caption-position": "inside",
+        "label-position": "outside",
+        "label-font-size": 16
+      }
+    },
+    {
+      "id": "n5",
+      "position": {
+        "x": 671.9993522497685,
+        "y": 176.99978902296078
+      },
+      "caption": "Modify Registry Value",
+      "labels": [
+        "Sysmon 13",
+        "Winlog 4657"
+      ],
+      "properties": {
+        "HKCU Key": "TypedPaths",
+        "Process": "Explorer.exe"
+      },
+      "style": {
+        "property-alignment": "center",
+        "border-color": "#a4dd00",
+        "caption-position": "inside",
+        "label-position": "outside",
+        "label-font-size": 16,
+        "border-width": 2
+      }
+    },
+    {
+      "id": "n6",
+      "position": {
+        "x": 852.9991363330248,
+        "y": 176.9997840832561
+      },
+      "caption": "Create New Process",
+      "labels": [
+        "Winlog 4688",
+        "Sysmon 1"
+      ],
+      "properties": {},
+      "style": {
+        "border-color": "#a4dd00",
+        "label-position": "outside",
+        "label-font-size": 16,
+        "border-width": 2
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "n0",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "n1",
+      "fromId": "n2",
+      "toId": "n3",
+      "type": "",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "n2",
+      "fromId": "n3",
+      "toId": "n4",
+      "type": "",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "n3",
+      "fromId": "n4",
+      "toId": "n5",
+      "type": "",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "n4",
+      "fromId": "n5",
+      "toId": "n6",
+      "type": "",
+      "properties": {},
+      "style": {}
+    }
+  ]
+}
