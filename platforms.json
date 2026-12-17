@@ -11,5 +11,6 @@
   "Linux": "lin",
   "macOS": "mac",
   "Physical": "phy",
+  "ServiceNow": "snow",
   "Windows": "win"
 }

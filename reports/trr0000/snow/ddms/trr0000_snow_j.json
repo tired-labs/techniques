@@ -1,0 +1,128 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "node-color": "#ffffff",
+    "border-width": 4,
+    "border-color": "#000000",
+    "radius": 52,
+    "outside-position": "auto",
+    "caption-font-size": 15,
+    "label-font-size": 13,
+    "label-border-width": 2,
+    "property-font-size": 13,
+    "arrow-width": 4,
+    "arrow-color": "#000000",
+    "type-font-size": 14
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "caption": "Authenticate Admin Session",
+      "labels": [
+        "Interactive Session + CSRF"
+      ],
+      "properties": {
+        "role": "admin",
+        "x-sn-apikey": "not accepted"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#ffffff",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n1",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "caption": "Submit Background Script",
+      "labels": [
+        "syslog_transaction"
+      ],
+      "properties": {
+        "type": "other",
+        "url": "/sys.scripts.do?...&script=<full code>",
+        "sysparm_ck": "redacted"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#fff2a8",
+        "outside-position": "bottom"
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 840,
+        "y": 0
+      },
+      "caption": "Execute GlideRecord Script",
+      "labels": [
+        "syslog",
+        "sys_script_execution_history"
+      ],
+      "properties": {
+        "source": "ScriptBackgroundCheck (full script)",
+        "history": "script + result + transaction",
+        "bypasses": "table ACLs & kb_use"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#fff2a8",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 1280,
+        "y": 0
+      },
+      "caption": "Return Script Output",
+      "labels": [
+        "syslog"
+      ],
+      "properties": {
+        "source": "*** Script (if gs.info/print)"
+      },
+      "style": {
+        "border-color": "#000000",
+        "node-color": "#ffffff",
+        "outside-position": "bottom"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "fromId": "n0",
+      "toId": "n1",
+      "type": "POST /sys.scripts.do",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r1",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "run Rhino JS",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r2",
+      "fromId": "n2",
+      "toId": "n3",
+      "type": "write output",
+      "properties": {},
+      "style": {}
+    }
+  ]
+}
