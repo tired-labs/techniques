@@ -1,0 +1,127 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "node-color": "#ffffff",
+    "border-width": 4,
+    "border-color": "#000000",
+    "radius": 52,
+    "outside-position": "auto",
+    "caption-font-size": 15,
+    "label-font-size": 13,
+    "label-border-width": 2,
+    "property-font-size": 13,
+    "arrow-width": 4,
+    "arrow-color": "#000000",
+    "type-font-size": 14
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "caption": "Authenticate UI Session",
+      "labels": [
+        "Session Cookie / Basic"
+      ],
+      "properties": {
+        "x-sn-apikey": "rejected (401)",
+        "bypasses": "REST API Access Policies"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#ffffff",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n1",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "caption": "Request sys_attachment.do",
+      "labels": [
+        "Unlogged Transaction"
+      ],
+      "properties": {
+        "syslog_transaction": "0 rows logged",
+        "url": "/sys_attachment.do?sys_id={id}"
+      },
+      "style": {
+        "border-color": "#9f9f9f",
+        "node-color": "#f5f5f5",
+        "outside-position": "bottom"
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 820,
+        "y": 0
+      },
+      "caption": "Emit Attachment Read Event",
+      "labels": [
+        "sysevent"
+      ],
+      "properties": {
+        "name": "attachment.read",
+        "instance": "attachment sys_id",
+        "parm1": "file_name",
+        "parm2": "parent table"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#fff2a8",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 1240,
+        "y": 0
+      },
+      "caption": "Download File Binary",
+      "labels": [
+        "Unlogged Content"
+      ],
+      "properties": {
+        "sys_audit": "0 rows"
+      },
+      "style": {
+        "border-color": "#000000",
+        "node-color": "#ffffff",
+        "outside-position": "bottom"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "fromId": "n0",
+      "toId": "n1",
+      "type": "HTTP GET",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r1",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "ACL allows",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r2",
+      "fromId": "n2",
+      "toId": "n3",
+      "type": "stream bytes",
+      "properties": {},
+      "style": {}
+    }
+  ]
+}

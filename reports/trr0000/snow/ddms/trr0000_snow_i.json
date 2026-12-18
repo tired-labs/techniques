@@ -1,0 +1,126 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "node-color": "#ffffff",
+    "border-width": 4,
+    "border-color": "#000000",
+    "radius": 52,
+    "outside-position": "auto",
+    "caption-font-size": 15,
+    "label-font-size": 13,
+    "label-border-width": 2,
+    "property-font-size": 13,
+    "arrow-width": 4,
+    "arrow-color": "#000000",
+    "type-font-size": 14
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "caption": "Authenticate Privileged Session",
+      "labels": [
+        "REST API / UI Session"
+      ],
+      "properties": {
+        "role": "admin / report_admin"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#ffffff",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n1",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "caption": "Create Report Definition",
+      "labels": [
+        "syslog_transaction",
+        "sys_audit"
+      ],
+      "properties": {
+        "url": "/api/now/table/sys_report?",
+        "tablename": "sys_report",
+        "fieldname": "name / DELETED"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#fff2a8",
+        "outside-position": "bottom"
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 840,
+        "y": 0
+      },
+      "caption": "Execute or Schedule Report",
+      "labels": [
+        "syslog_transaction"
+      ],
+      "properties": {
+        "endpoint": "/sys_report_template.do",
+        "report_stats": "metrics only"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#ffffff",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 1240,
+        "y": 0
+      },
+      "caption": "Collect Staged Dataset",
+      "labels": [
+        "Unlogged Output"
+      ],
+      "properties": {
+        "delivery": "UI / export / email"
+      },
+      "style": {
+        "border-color": "#000000",
+        "node-color": "#ffffff",
+        "outside-position": "bottom"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "fromId": "n0",
+      "toId": "n1",
+      "type": "POST sys_report",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r1",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "run or schedule",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r2",
+      "fromId": "n2",
+      "toId": "n3",
+      "type": "return rows",
+      "properties": {},
+      "style": {}
+    }
+  ]
+}

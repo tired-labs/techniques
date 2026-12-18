@@ -1,0 +1,127 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "node-color": "#ffffff",
+    "border-width": 4,
+    "border-color": "#000000",
+    "radius": 52,
+    "outside-position": "auto",
+    "caption-font-size": 15,
+    "label-font-size": 13,
+    "label-border-width": 2,
+    "property-font-size": 13,
+    "arrow-width": 4,
+    "arrow-color": "#000000",
+    "type-font-size": 14
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "caption": "Authenticate SOAP Request",
+      "labels": [
+        "Session Cookie / Basic / WSSE"
+      ],
+      "properties": {
+        "x-sn-apikey": "rejected (401)",
+        "role": "soap_query + table ACL"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#ffffff",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n1",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "caption": "Invoke Direct SOAP Servlet",
+      "labels": [
+        "syslog_transaction"
+      ],
+      "properties": {
+        "type": "soap",
+        "url": "/{table}.do (?SOAP stripped)",
+        "output_length": "XML bytes"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#fff2a8",
+        "outside-position": "bottom"
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 820,
+        "y": 0
+      },
+      "caption": "Execute getRecords Action",
+      "labels": [
+        "syslog (opt-in SOAPProcessor)"
+      ],
+      "properties": {
+        "default": "XML body unlogged",
+        "opt-in": "glide.processor.debug.SOAPProcessor=true",
+        "syslog": "full SOAP XML envelope"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#ffffff",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 1220,
+        "y": 0
+      },
+      "caption": "Return SOAP XML Records",
+      "labels": [
+        "Unlogged Payload"
+      ],
+      "properties": {
+        "format": "getRecordsResult"
+      },
+      "style": {
+        "border-color": "#000000",
+        "node-color": "#ffffff",
+        "outside-position": "bottom"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "fromId": "n0",
+      "toId": "n1",
+      "type": "HTTP POST",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r1",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "parse SOAP envelope",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r2",
+      "fromId": "n2",
+      "toId": "n3",
+      "type": "ACL allows",
+      "properties": {},
+      "style": {}
+    }
+  ]
+}

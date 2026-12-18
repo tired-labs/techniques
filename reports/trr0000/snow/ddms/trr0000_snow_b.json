@@ -1,0 +1,126 @@
+{
+  "style": {
+    "font-family": "sans-serif",
+    "background-color": "#ffffff",
+    "node-color": "#ffffff",
+    "border-width": 4,
+    "border-color": "#000000",
+    "radius": 52,
+    "outside-position": "auto",
+    "caption-font-size": 15,
+    "label-font-size": 13,
+    "label-border-width": 2,
+    "property-font-size": 13,
+    "arrow-width": 4,
+    "arrow-color": "#000000",
+    "type-font-size": 14
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "caption": "Authenticate Batch Request",
+      "labels": [
+        "REST API Access Policy"
+      ],
+      "properties": {
+        "auth": "x-sn-apikey / OAuth / Cookie",
+        "api_path": "now/batch"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#ffffff",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n1",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "caption": "Dispatch Batch Envelope",
+      "labels": [
+        "syslog_transaction"
+      ],
+      "properties": {
+        "type": "batch_rest",
+        "url": "/api/now/v1/batch?",
+        "output_length": "combined bytes"
+      },
+      "style": {
+        "border-color": "#0062b1",
+        "node-color": "#fff2a8",
+        "outside-position": "bottom"
+      }
+    },
+    {
+      "id": "n2",
+      "position": {
+        "x": 820,
+        "y": 0
+      },
+      "caption": "Execute Inner REST Requests",
+      "labels": [
+        "Unlogged in DB (opt-in node log)"
+      ],
+      "properties": {
+        "child_txn": "0 rows (even w/ glide.rest.debug)",
+        "target_tables": "hidden in POST JSON"
+      },
+      "style": {
+        "border-color": "#9f9f9f",
+        "node-color": "#f5f5f5",
+        "outside-position": "top"
+      }
+    },
+    {
+      "id": "n3",
+      "position": {
+        "x": 1220,
+        "y": 0
+      },
+      "caption": "Return Batched Results",
+      "labels": [
+        "Unlogged Payload"
+      ],
+      "properties": {
+        "format": "serviced_requests[]"
+      },
+      "style": {
+        "border-color": "#000000",
+        "node-color": "#ffffff",
+        "outside-position": "bottom"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "fromId": "n0",
+      "toId": "n1",
+      "type": "HTTP POST",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r1",
+      "fromId": "n1",
+      "toId": "n2",
+      "type": "parse rest_requests",
+      "properties": {},
+      "style": {}
+    },
+    {
+      "id": "r2",
+      "fromId": "n2",
+      "toId": "n3",
+      "type": "ACL allows",
+      "properties": {},
+      "style": {}
+    }
+  ]
+}
