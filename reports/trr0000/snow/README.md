@@ -504,7 +504,7 @@ JSON: [`trr0000_snow_j.json`][ddm-j].
 [snow-soap]: https://docs.servicenow.com/bundle/xanadu-api-reference/page/integrate/inbound-soap/concept/c_DirectWebServices.html
 [snow-export]: https://docs.servicenow.com/bundle/xanadu-platform-administration/page/administer/exporting-data/concept/c_ExportingData.html
 [snow-api-policy]: https://docs.servicenow.com/bundle/xanadu-platform-security/page/integrate/inbound-rest/concept/rest-api-access-policies.html
-[art-t1213]: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1213/T1213.yaml
+[art-t1213]: https://github.com/keepwatch/trr-incognita/blob/main/atomics/T1213/T1213.yaml
 [ddm-a]: ddms/trr0000_snow_a.json
 [ddm-b]: ddms/trr0000_snow_b.json
 [ddm-c]: ddms/trr0000_snow_c.json
